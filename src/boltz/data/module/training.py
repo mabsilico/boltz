@@ -261,6 +261,7 @@ class TrainingDataset(torch.utils.data.Dataset):
 
         # Get a sample from the dataset
         sample: Sample = next(self.samples[dataset_idx])
+        print(sample.record.id)
 
         # Get the structure
         try:

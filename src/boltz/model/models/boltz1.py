@@ -624,6 +624,7 @@ class Boltz1(LightningModule):
                 recycling_steps=self.validation_args.recycling_steps,
                 num_sampling_steps=self.validation_args.sampling_steps,
                 diffusion_samples=n_samples,
+                max_parallel_samples=n_samples,
                 run_confidence_sequentially=self.validation_args.run_confidence_sequentially,
             )
 
@@ -869,11 +870,12 @@ class Boltz1(LightningModule):
                         best_complex_lddt_dict[m], best_complex_total_dict[m]
                     )
             else:
-                self.lddt[m].update(best_lddt_dict[m], best_total_dict[m])
-                self.disto_lddt[m].update(disto_lddt_dict[m], disto_total_dict[m])
-                self.complex_lddt[m].update(
-                    best_complex_lddt_dict[m], best_complex_total_dict[m]
-                )
+                if m in best_lddt_dict:
+                    self.lddt[m].update(best_lddt_dict[m], best_total_dict[m])
+                    self.disto_lddt[m].update(disto_lddt_dict[m], disto_total_dict[m])
+                    self.complex_lddt[m].update(
+                        best_complex_lddt_dict[m], best_complex_total_dict[m]
+                    )
         self.rmsd.update(rmsds)
         self.best_rmsd.update(best_rmsds)
 

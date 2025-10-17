@@ -1,7 +1,7 @@
 trainer:
   accelerator: gpu
   devices: 1
-  precision: 32
+  precision: 16 # ORIGINAL 32.
   gradient_clip_val: 10.0
   max_epochs: -1
   accumulate_grad_batches: 128    # to adjust depending on the number of devices
@@ -12,8 +12,8 @@ trainer:
 #   project: boltz
 #   entity: boltz
 
-output: SET_PATH_HERE
-pretrained: PATH_TO_CHECKPOINT_FILE
+output: output/
+#pretrained: PATH_TO_CHECKPOINT_FILE
 resume: null
 disable_checkpoint: false
 matmul_precision: null
@@ -22,8 +22,8 @@ save_top_k: -1
 data:
   datasets:
     - _target_: boltz.data.module.training.DatasetConfig
-      target_dir: PATH_TO_TARGETS_DIR
-      msa_dir: PATH_TO_MSA_DIR
+      target_dir: /data/shares/boltz_data/rcsb_processed_targets/
+      msa_dir: /data/shares/boltz_data/rcsb_processed_msa/
       prob: 1.0
       sampler:
         _target_: boltz.data.sample.cluster.ClusterSampler
@@ -48,14 +48,14 @@ data:
   featurizer:
     _target_: boltz.data.feature.featurizer.BoltzFeaturizer
 
-  symmetries: PATH_TO_SYMMETRY_FILE
-  max_tokens: 512
-  max_atoms: 4608
-  max_seqs: 2048
+  symmetries: /data/shares/boltz_data/symmetry.pkl
+  max_tokens: 128 # ORIGINAL 512.
+  max_atoms: 1152 # ORIGINAL 4602.
+  max_seqs: 128 # ORIGINAL 2048.
   pad_to_max_tokens: true
   pad_to_max_atoms: true
   pad_to_max_seqs: true
-  samples_per_epoch: 100000
+  samples_per_epoch: 10 # ORIGINAL 100000.
   batch_size: 1
   num_workers: 4
   random_seed: 42
@@ -72,10 +72,9 @@ data:
   max_dist: 22.0
   num_bins: 64
   atoms_per_window_queries: 32
-  compute_constraint_features: false
 
 model:
-  _target_: boltz.model.model.Boltz1
+  _target_: boltz.model.models.boltz1.Boltz1
   atom_s: 128
   atom_z: 16
   token_s: 384
@@ -191,4 +190,5 @@ model:
     fk_lambda: 4.0
     fk_resampling_interval: 3
     physical_guidance_update: False
-    num_gd_steps: 16 
+    num_gd_steps: 16
+    guidance_update: True
